@@ -145,7 +145,7 @@ BenchmarkResult Benchmark::Run(
 }
 
 bool Benchmark::AppendCsv(
-    const std::string& path,
+    const std::filesystem::path& path,
     const std::string& dataset,
     const BenchmarkResult& r
 ) {

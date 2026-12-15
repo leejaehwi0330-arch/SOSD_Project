@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <string>
 
 struct BenchmarkResult {
@@ -33,7 +34,7 @@ public:
     );
 
     static bool AppendCsv(
-        const std::string& path,
+        const std::filesystem::path& path,
         const std::string& dataset,
         const BenchmarkResult& result
     );

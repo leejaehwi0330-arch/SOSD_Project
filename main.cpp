@@ -10,9 +10,43 @@
 #include <iostream>
 #include <string>
 #include <exception>
+#include <filesystem>
+#include <vector>
 
 #pragma comment(lib, "Psapi.lib")
 using namespace std;
+
+static std::filesystem::path GetExecutableDirectory()
+{
+    std::vector<wchar_t> buffer(32768);
+    const DWORD length = GetModuleFileNameW(
+        nullptr,
+        buffer.data(),
+        static_cast<DWORD>(buffer.size())
+    );
+
+    if (length == 0 || length >= buffer.size()) {
+        return std::filesystem::current_path();
+    }
+
+    return std::filesystem::path(
+        std::wstring(buffer.data(), length)
+    ).parent_path();
+}
+
+static std::filesystem::path GetProjectDirectory()
+{
+    const std::filesystem::path executableDirectory = GetExecutableDirectory();
+    for (std::filesystem::path directory = executableDirectory;
+        !directory.empty();
+        directory = directory.parent_path()) {
+        std::error_code error;
+        if (std::filesystem::is_directory(directory / L"dataset", error)) {
+            return directory;
+        }
+    }
+    return executableDirectory;
+}
 
 void PrintMemoryUsage(const JobMemoryLimit& memoryLimit)
 {
@@ -180,12 +214,27 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    const std::filesystem::path projectDirectory = GetProjectDirectory();
+    std::filesystem::path datasetPath(ToWide(argv[1]));
+    if (datasetPath.is_relative()) {
+        datasetPath = projectDirectory / datasetPath;
+    }
+
+    const std::filesystem::path resultDirectory = projectDirectory / L"result";
+    std::error_code filesystemError;
+    std::filesystem::create_directories(resultDirectory, filesystemError);
+    if (filesystemError) {
+        std::cerr << "결과 폴더를 만들 수 없습니다: "
+            << ToUtf8(resultDirectory.wstring()) << '\n';
+        return 1;
+    }
+
     // 3. File Mapping으로 데이터셋 열기
     std::cout << "Opening dataset...\n";
 
     FileMappedData dataset;
 
-    if (!dataset.Open(ToWide(argv[1]), error)) {
+    if (!dataset.Open(datasetPath.wstring(), error)) {
         std::cerr
             << "데이터 열기 실패: "
             << ToUtf8(error)
@@ -266,7 +315,7 @@ int main(int argc, char* argv[]) {
         cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
         cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
 
-        Benchmark::AppendCsv("benchmark_results_1M.csv", argv[1], result);
+        Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M.csv", argv[1], result);
         PrintMemoryUsage(memoryLimit);
     }
     else if (choice == 2) {
@@ -284,7 +333,7 @@ int main(int argc, char* argv[]) {
         cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
         cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
 
-        Benchmark::AppendCsv("benchmark_results_1M.csv", argv[1], result);
+        Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M.csv", argv[1], result);
         PrintMemoryUsage(memoryLimit);
     }
 

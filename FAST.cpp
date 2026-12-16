@@ -184,7 +184,6 @@ bool FAST::Build(
             PageLevel level;
 
             level.blockCount = count;
-            level.leafSpan = span;
             level.storageBytes = allocated;
 
             level.storage.reset(

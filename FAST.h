@@ -25,8 +25,6 @@ private:
     static constexpr size_t PageBytes = 4096;
     static constexpr size_t CacheLineBytes = 64;
     static constexpr size_t PageDepth = 8;
-    static constexpr size_t CacheDepth = 4;
-    static constexpr size_t SimdDepth = 2;
 
     static constexpr size_t CacheLinesPerBlock = 17;
     static constexpr size_t BlockBytes =
@@ -35,7 +33,6 @@ private:
 
     struct PageLevel {
         size_t blockCount = 0;
-        size_t leafSpan = 0;
         size_t storageBytes = 0;
         std::unique_ptr<uint32_t[]> storage;
         uint32_t* aligned = nullptr;

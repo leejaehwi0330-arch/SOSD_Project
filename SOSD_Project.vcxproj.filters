@@ -30,17 +30,11 @@
     <ClCompile Include="Benchmark.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="BTree.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="FAST.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="SearchIndex.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="FileMappedData.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -51,9 +45,6 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Benchmark.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="BTree.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Fast.h">

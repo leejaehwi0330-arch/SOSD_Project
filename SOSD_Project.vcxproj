@@ -142,7 +142,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Benchmark.cpp" />
-    <ClCompile Include="BTree.cpp" />
     <ClCompile Include="FAST.cpp" />
     <ClCompile Include="FileMappedData.cpp" />
     <ClCompile Include="JobMemoryLimit.cpp" />
@@ -151,12 +150,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Benchmark.h" />
-    <ClInclude Include="BTree.h" />
     <ClInclude Include="Fast.h" />
     <ClInclude Include="FileMappedData.h" />
     <ClInclude Include="JobMemoryLimit.h" />
     <ClInclude Include="QueryGenerator.h" />
-    <ClInclude Include="SearchIndex.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

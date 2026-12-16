@@ -1,20 +1,18 @@
 ﻿
 #pragma once
 
-#include "SearchIndex.h"
-
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
 
-class FAST final : public SearchIndex {
+class FAST final {
 public:
-    bool Build(const uint32_t* data, size_t size) override;
-    int64_t Search(uint32_t key) const override;
-    size_t GetMemoryUsage() const override;
-    std::string Name() const override;
+    bool Build(const uint32_t* data, size_t size);
+    int64_t Search(uint32_t key) const;
+    size_t GetMemoryUsage() const;
+    std::string Name() const;
 
 private:
     static constexpr size_t LeafSpan = 16;

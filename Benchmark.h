@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "SearchIndex.h"
 #include "QueryGenerator.h"
 
 #include <cstddef>
@@ -24,10 +23,12 @@ struct BenchmarkResult {
     bool failureCorrect = false;
 };
 
+class FAST;
+
 class Benchmark {
 public:
     static BenchmarkResult Run(
-        SearchIndex& index,
+        FAST& index,
         const uint32_t* data,
         size_t dataSize,
         const QuerySet& queries

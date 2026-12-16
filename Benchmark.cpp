@@ -1,6 +1,7 @@
 ﻿#include "Benchmark.h"
 
 #include <chrono>
+#include "FAST.h"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -8,7 +9,7 @@
 using namespace std;
 
 BenchmarkResult Benchmark::Run(
-    SearchIndex& index,
+    FAST& index,
     const uint32_t* data,
     size_t dataSize,
     const QuerySet& queries

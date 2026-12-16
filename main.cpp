@@ -2,7 +2,6 @@
 #include "JobMemoryLimit.h"
 #include "QueryGenerator.h"
 #include "Benchmark.h"
-#include "BTree.h"
 #include "FAST.h"
 
 #include <Windows.h>
@@ -105,9 +104,7 @@ static std::wstring ToWide(const char* s) {
         return L"";
     }
 
-   
     std::wstring result(n, L'\0');
-
     MultiByteToWideChar(
         CP_ACP,
         0,
@@ -116,9 +113,7 @@ static std::wstring ToWide(const char* s) {
         result.data(),
         n
     );
-
     result.resize(n - 1);
-
     return result;
 }
 
@@ -168,16 +163,8 @@ int main(int argc, char* argv[]) {
 
     std::cout << "한글 출력 테스트\n";
 
-    int choice;
-
-    cout << "\n===== SOSD 검색 알고리즘 선택 =====\n";
-    cout << "1. BTree\n";
-    cout << "2. FAST\n";
-    cout << "번호 입력: ";
-    cin >> choice;
-
-    if (choice != 1 && choice != 2) {
-        cout << "잘못된 번호입니다.\n";
+    if (argc < 2) {
+        cout << "사용법: SOSD_Project.exe <dataset_path>\n";
         return 1;
     }
 
@@ -201,24 +188,14 @@ int main(int argc, char* argv[]) {
     std::cout << "512MB memory limit applied.\n";
 
     // 2. 데이터 파일 경로 확인
-    std::cout << "Argument count: " << argc << '\n';
-
-    if (argc >= 2) {
-        std::cout << "Dataset path: " << argv[1] << '\n';
-    }
-
-    if (argc < 2) {
-        std::cout
-            << "사용법: SOSD_Project.exe <dataset_path>\n";
-
-        return 1;
-    }
-
     const std::filesystem::path projectDirectory = GetProjectDirectory();
     std::filesystem::path datasetPath(ToWide(argv[1]));
     if (datasetPath.is_relative()) {
         datasetPath = projectDirectory / datasetPath;
     }
+
+    std::cout << "Argument count: " << argc << '\n';
+    std::cout << "Dataset path: " << argv[1] << '\n';
 
     const std::filesystem::path resultDirectory = projectDirectory / L"result";
     std::error_code filesystemError;
@@ -299,43 +276,21 @@ int main(int argc, char* argv[]) {
         << queries.unsuccessful.size()
         << '\n';
 
-    // 5. BTree, FAST 측정
-    if (choice == 1) {
-        BTree btree;
+    FAST fast;
+    BenchmarkResult result =
+        Benchmark::Run(fast, data, dataSize, queries);
 
-        BenchmarkResult result =
-            Benchmark::Run(btree, data, dataSize, queries);
+    cout << "\n===== FAST 벤치마크 결과 =====\n";
+    cout << "알고리즘: FAST\n";
+    cout << "Build 시간: " << result.buildMs << " ms\n";
+    cout << "성공 탐색 시간: " << result.successNsPerQuery << " ns/query\n";
+    cout << "실패 탐색 시간: " << result.failureNsPerQuery << " ns/query\n";
+    cout << "인덱스 메모리: " << result.indexBytes << " bytes\n";
+    cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
+    cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
 
-        cout << "\n===== BTree 벤치마크 결과 =====\n";
-        cout << "알고리즘: BTree\n";
-        cout << "Build 시간: " << result.buildMs << " ms\n";
-        cout << "성공 탐색 시간: " << result.successNsPerQuery << " ns/query\n";
-        cout << "실패 탐색 시간: " << result.failureNsPerQuery << " ns/query\n";
-        cout << "인덱스 메모리: " << result.indexBytes << " bytes\n";
-        cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
-        cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
-
-        Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M.csv", argv[1], result);
-        PrintMemoryUsage(memoryLimit);
-    }
-    else if (choice == 2) {
-        FAST fast;
-
-        BenchmarkResult result =
-            Benchmark::Run(fast, data, dataSize, queries);
-
-        cout << "\n===== FAST 벤치마크 결과 =====\n";
-        cout << "알고리즘: FAST\n";
-        cout << "Build 시간: " << result.buildMs << " ms\n";
-        cout << "성공 탐색 시간: " << result.successNsPerQuery << " ns/query\n";
-        cout << "실패 탐색 시간: " << result.failureNsPerQuery << " ns/query\n";
-        cout << "인덱스 메모리: " << result.indexBytes << " bytes\n";
-        cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
-        cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
-
-        Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M.csv", argv[1], result);
-        PrintMemoryUsage(memoryLimit);
-    }
+    Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M.csv", argv[1], result);
+    PrintMemoryUsage(memoryLimit);
 
     return 0;
  }

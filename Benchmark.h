@@ -1,7 +1,5 @@
 ﻿#pragma once
-
 #include "QueryGenerator.h"
-
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>

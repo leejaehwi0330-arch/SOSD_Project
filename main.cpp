@@ -18,19 +18,12 @@ using namespace std;
 static std::filesystem::path GetExecutableDirectory()
 {
     std::vector<wchar_t> buffer(32768);
-    const DWORD length = GetModuleFileNameW(
-        nullptr,
-        buffer.data(),
-        static_cast<DWORD>(buffer.size())
-    );
+    const DWORD length = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
 
-    if (length == 0 || length >= buffer.size()) {
+    if (length == 0 || length >= buffer.size())
         return std::filesystem::current_path();
-    }
 
-    return std::filesystem::path(
-        std::wstring(buffer.data(), length)
-    ).parent_path();
+    return std::filesystem::path(std::wstring(buffer.data(), length)).parent_path();
 }
 
 static std::filesystem::path GetProjectDirectory()
@@ -60,27 +53,17 @@ void PrintMemoryUsage(const JobMemoryLimit& memoryLimit)
 
         cout << "\n===== Memory Usage =====\n";
         cout << "Memory Limit: 512 MB\n";
-
-        cout << "Current Private Usage: "
-            << currentMB << " MB\n";
+        cout << "Current Private Usage: " << currentMB << " MB\n";
 
         size_t peakBytes = 0;
 
-        if (memoryLimit.GetPeakProcessMemoryUsage(peakBytes))
-        {
+        if (memoryLimit.GetPeakProcessMemoryUsage(peakBytes)) {
             double peakMB = peakBytes / (1024.0 * 1024.0);
-
             cout << "Peak Process Memory Usage: " << peakMB << " MB\n";
         }
-        else
-        {
-            cout << "Peak Process Memory Usage: 확인 실패\n";
-        }
+        else cout << "Peak Process Memory Usage: 확인 실패\n";
     }
-    else
-    {
-        cout << "메모리 사용량 확인 실패\n";
-    }
+    else cout << "메모리 사용량 확인 실패\n";
 }
 
 static std::wstring ToWide(const char* s) {
@@ -157,18 +140,11 @@ int main(int argc, char* argv[]) {
 
     // 1. 메모리 제한 설정
     JobMemoryLimit memoryLimit;
-
     std::wstring error;
-
-    constexpr size_t LimitBytes =
-        512ull * 1024ull * 1024ull;
+    constexpr size_t LimitBytes = 512ull * 1024ull * 1024ull;
 
     if (!memoryLimit.Apply(LimitBytes, error)) {
-        std::wcerr
-            << L"메모리 제한 설정 실패: "
-            << error
-            << L'\n';
-
+        std::wcerr << L"메모리 제한 설정 실패: " << error << L'\n';
         return 1;
     }
 
@@ -188,8 +164,7 @@ int main(int argc, char* argv[]) {
     std::error_code filesystemError;
     std::filesystem::create_directories(resultDirectory, filesystemError);
     if (filesystemError) {
-        std::cerr << "결과 폴더를 만들 수 없습니다: "
-            << ToUtf8(resultDirectory.wstring()) << '\n';
+        std::cerr << "결과 폴더를 만들 수 없습니다: " << ToUtf8(resultDirectory.wstring()) << '\n';
         return 1;
     }
 
@@ -209,51 +184,26 @@ int main(int argc, char* argv[]) {
     }
 
     const uint32_t* data = dataset.Data();
-
     const size_t dataSize = static_cast<size_t>(dataset.Size());
 
     std::cout << "Dataset loaded through file mapping.\n";
-
-    std::cout
-        << "Key count: "
-        << dataSize
-        << '\n';
-
-    std::cout
-        << "File size: "
-        << dataset.FileSize()
-        << " bytes\n";
+    std::cout << "Key count: " << dataSize << '\n';
+    std::cout << "File size: " << dataset.FileSize() << " bytes\n";
 
     // 4. 성공 및 실패 쿼리 생성
     constexpr size_t QueryCount = 1000000;
-
     QuerySet queries;
 
     try {
-        queries = QueryGenerator::Generate(
-            data,
-            dataSize,
-            QueryCount
-        );
+        queries = QueryGenerator::Generate(data, dataSize, QueryCount);
     }
     catch (const std::exception& e) {
-        std::cerr
-            << "쿼리 생성 실패: "
-            << e.what()
-            << '\n';
-
+        std::cerr << "쿼리 생성 실패: " << e.what() << '\n';
         return 1;
     }
 
-    std::cout
-        << "Successful queries: "
-        << queries.successful.size()
-        << '\n';
-
-    std::cout
-        << "Unsuccessful queries: "
-        << queries.unsuccessful.size()
-        << '\n';
+    std::cout << "Successful queries: " << queries.successful.size() << '\n';
+    std::cout << "Unsuccessful queries: " << queries.unsuccessful.size() << '\n';
 
     FAST fast;
     BenchmarkResult result = Benchmark::Run(fast, data, dataSize, queries);
@@ -267,7 +217,7 @@ int main(int argc, char* argv[]) {
     cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
     cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
 
-    Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M_no_algorithm.csv", argv[1], result);
+    Benchmark::AppendCsv(resultDirectory / L"benchmark_results.csv", argv[1], result);
     PrintMemoryUsage(memoryLimit);
 
     return 0;

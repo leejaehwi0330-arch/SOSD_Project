@@ -1,2 +1,5 @@
 uniform_dense_200M_uint32
 uniform_sparse_200M_uint32
+
+.vscode
+SOSD_Project.exe

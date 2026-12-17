@@ -8,18 +8,14 @@
 #include <string>
 
 struct BenchmarkResult {
-    std::string algorithm;
-
     double buildMs = 0.0;
-
+    
     double successNsPerQuery = 0.0;
-
     double failureNsPerQuery = 0.0;
 
     size_t indexBytes = 0;
 
     bool successCorrect = false;
-
     bool failureCorrect = false;
 };
 

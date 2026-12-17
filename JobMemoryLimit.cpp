@@ -22,8 +22,7 @@ bool JobMemoryLimit::Apply(
 
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
 
-    info.BasicLimitInformation.LimitFlags =
-        JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+    info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY;
 
     info.ProcessMemoryLimit =
         static_cast<SIZE_T>(limitBytes);
@@ -38,10 +37,8 @@ bool JobMemoryLimit::Apply(
         return false;
     }
 
-    if (!AssignProcessToJobObject(
-        job_,
-        GetCurrentProcess()
-    )) {
+    if (!AssignProcessToJobObject(job_, GetCurrentProcess()))
+    {
         error = L"AssignProcessToJobObject 실패";
         return false;
     }
@@ -51,9 +48,7 @@ bool JobMemoryLimit::Apply(
 
 bool JobMemoryLimit::GetPeakProcessMemoryUsage(size_t& bytes) const
 {
-    if (!job_) {
-        return false;
-    }
+    if (!job_) return false;
 
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
 

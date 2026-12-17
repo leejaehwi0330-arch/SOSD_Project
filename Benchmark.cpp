@@ -16,7 +16,6 @@ BenchmarkResult Benchmark::Run(
 ) {
     BenchmarkResult r;
 
-    r.algorithm = index.Name();
     {
         volatile uint32_t sink = 0;
         uint32_t acc = 0;
@@ -25,25 +24,12 @@ BenchmarkResult Benchmark::Run(
     }
 
     // Build 시간 측정
-    auto buildStart =
-        std::chrono::steady_clock::now();
+    auto buildStart = std::chrono::steady_clock::now();
+    bool built = index.Build(data, dataSize);
+    auto buildEnd = std::chrono::steady_clock::now();
 
-    bool built = index.Build(
-        data,
-        dataSize
-    );
-
-    auto buildEnd =
-        std::chrono::steady_clock::now();
-
-    r.buildMs =
-        std::chrono::duration<double, std::milli>(
-            buildEnd - buildStart
-        ).count();
-
-    if (!built) {
-        return r;
-    }
+    r.buildMs = std::chrono::duration<double, std::milli>(buildEnd - buildStart).count();
+    if (!built) return r;
 
     r.indexBytes = index.GetMemoryUsage();
 
@@ -55,15 +41,10 @@ BenchmarkResult Benchmark::Run(
 
         int64_t pos = index.Search(key);
 
-        if (
-            pos < 0 ||
-            static_cast<uint64_t>(pos) >= dataSize ||
-            data[pos] != key
-            ) {
+        if (pos < 0 || static_cast<uint64_t>(pos) >= dataSize || data[pos] != key) {
             r.successCorrect = false;
 
-            int64_t expected =
-                std::lower_bound(data, data + dataSize, key) - data;
+            int64_t expected = std::lower_bound(data, data + dataSize, key) - data;
 
             cout << "\n[Success Query Error]\n";
             cout << "Query Index: " << i << '\n';
@@ -99,47 +80,34 @@ BenchmarkResult Benchmark::Run(
     // 실제 성공 탐색 시간 측정
     volatile int64_t checksum = 0;
 
-    auto s1 =
-        std::chrono::steady_clock::now();
-
+    auto s1 = std::chrono::steady_clock::now();
     for (uint32_t key : queries.successful) {
         checksum = checksum + index.Search(key);
     }
-
-    auto s2 =
-        std::chrono::steady_clock::now();
+    auto s2 = std::chrono::steady_clock::now();
 
     // 실제 실패 탐색 시간 측정
-    auto f1 =
-        std::chrono::steady_clock::now();
-
+    auto f1 = std::chrono::steady_clock::now();
     for (uint32_t key : queries.unsuccessful) {
         checksum = checksum + index.Search(key);
     }
-
-    auto f2 =
-        std::chrono::steady_clock::now();
+    auto f2 = std::chrono::steady_clock::now();
 
     (void)checksum;
 
-    const size_t successN =
-        queries.successful.size();
-
-    const size_t failureN =
-        queries.unsuccessful.size();
+    const size_t successN = queries.successful.size();
+    const size_t failureN = queries.unsuccessful.size();
 
     if (successN > 0) {
-        r.successNsPerQuery =
-            std::chrono::duration<double, std::nano>(
-                s2 - s1
-            ).count() / successN;
+        r.successNsPerQuery = std::chrono::duration<double, std::nano>(
+            s2 - s1
+        ).count() / successN;
     }
 
     if (failureN > 0) {
-        r.failureNsPerQuery =
-            std::chrono::duration<double, std::nano>(
-                f2 - f1
-            ).count() / failureN;
+        r.failureNsPerQuery = std::chrono::duration<double, std::nano>(
+            f2 - f1
+        ).count() / failureN;
     }
 
     return r;
@@ -156,18 +124,13 @@ bool Benchmark::AppendCsv(
 
     check.close();
 
-    std::ofstream out(
-        path,
-        std::ios::app
-    );
+    std::ofstream out(path, std::ios::app);
 
-    if (!out) {
-        return false;
-    }
+    if (!out) return false;
 
     if (!exists) {
         out
-            << "Dataset,Algorithm,Build_ms,"
+            << "Dataset,Build_ms,"
             << "Success_ns_per_query,"
             << "Failure_ns_per_query,"
             << "Index_Memory_bytes,"
@@ -177,7 +140,6 @@ bool Benchmark::AppendCsv(
 
     out
         << dataset << ','
-        << r.algorithm << ','
         << std::fixed
         << std::setprecision(3)
         << r.buildMs << ','

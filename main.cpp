@@ -56,8 +56,7 @@ void PrintMemoryUsage(const JobMemoryLimit& memoryLimit)
         reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&pmc),
         sizeof(pmc)))
     {
-        double currentMB =
-            pmc.PrivateUsage / (1024.0 * 1024.0);
+        double currentMB = pmc.PrivateUsage / (1024.0 * 1024.0);
 
         cout << "\n===== Memory Usage =====\n";
         cout << "Memory Limit: 512 MB\n";
@@ -69,11 +68,9 @@ void PrintMemoryUsage(const JobMemoryLimit& memoryLimit)
 
         if (memoryLimit.GetPeakProcessMemoryUsage(peakBytes))
         {
-            double peakMB =
-                peakBytes / (1024.0 * 1024.0);
+            double peakMB = peakBytes / (1024.0 * 1024.0);
 
-            cout << "Peak Process Memory Usage: "
-                << peakMB << " MB\n";
+            cout << "Peak Process Memory Usage: " << peakMB << " MB\n";
         }
         else
         {
@@ -87,9 +84,7 @@ void PrintMemoryUsage(const JobMemoryLimit& memoryLimit)
 }
 
 static std::wstring ToWide(const char* s) {
-    if (!s) {
-        return L"";
-    }
+    if (!s) return L"";
 
     int n = MultiByteToWideChar(
         CP_ACP,
@@ -100,9 +95,7 @@ static std::wstring ToWide(const char* s) {
         0
     );
 
-    if (n <= 0) {
-        return L"";
-    }
+    if (n <= 0) return L"";
 
     std::wstring result(n, L'\0');
     MultiByteToWideChar(
@@ -118,9 +111,7 @@ static std::wstring ToWide(const char* s) {
 }
 
 static std::string ToUtf8(const std::wstring& s) {
-    if (s.empty()) {
-        return "";
-    }
+    if (s.empty()) return "";
 
     int n = WideCharToMultiByte(
         CP_UTF8,
@@ -133,9 +124,7 @@ static std::string ToUtf8(const std::wstring& s) {
         nullptr
     );
 
-    if (n <= 0) {
-        return "";
-    }
+    if (n <= 0) return "";
 
     std::string result(n, '\0');
 
@@ -160,8 +149,6 @@ int main(int argc, char* argv[]) {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
     std::ios::sync_with_stdio(false);
-
-    std::cout << "한글 출력 테스트\n";
 
     if (argc < 2) {
         cout << "사용법: SOSD_Project.exe <dataset_path>\n";
@@ -212,28 +199,20 @@ int main(int argc, char* argv[]) {
     FileMappedData dataset;
 
     if (!dataset.Open(datasetPath.wstring(), error)) {
-        std::cerr
-            << "데이터 열기 실패: "
-            << ToUtf8(error)
-            << '\n';
-
+        std::cerr << "데이터 열기 실패: " << ToUtf8(error) << '\n';
         return 1;
     }
 
     if (dataset.Size() > static_cast<uint64_t>(SIZE_MAX)) {
-        std::cerr
-            << "현재 플랫폼에서 처리할 수 없는 데이터 크기입니다.\n";
-
+        std::cerr << "현재 플랫폼에서 처리할 수 없는 데이터 크기입니다.\n";
         return 1;
     }
 
     const uint32_t* data = dataset.Data();
 
-    const size_t dataSize =
-        static_cast<size_t>(dataset.Size());
+    const size_t dataSize = static_cast<size_t>(dataset.Size());
 
-    std::cout
-        << "Dataset loaded through file mapping.\n";
+    std::cout << "Dataset loaded through file mapping.\n";
 
     std::cout
         << "Key count: "
@@ -277,8 +256,7 @@ int main(int argc, char* argv[]) {
         << '\n';
 
     FAST fast;
-    BenchmarkResult result =
-        Benchmark::Run(fast, data, dataSize, queries);
+    BenchmarkResult result = Benchmark::Run(fast, data, dataSize, queries);
 
     cout << "\n===== FAST 벤치마크 결과 =====\n";
     cout << "알고리즘: FAST\n";
@@ -289,7 +267,7 @@ int main(int argc, char* argv[]) {
     cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
     cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
 
-    Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M.csv", argv[1], result);
+    Benchmark::AppendCsv(resultDirectory / L"benchmark_results_1M_no_algorithm.csv", argv[1], result);
     PrintMemoryUsage(memoryLimit);
 
     return 0;

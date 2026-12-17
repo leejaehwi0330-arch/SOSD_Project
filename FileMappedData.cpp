@@ -65,14 +65,7 @@ bool FileMappedData::Open(
         return false;
     }
 
-    mapping_ = CreateFileMappingW(
-        file_,
-        nullptr,
-        PAGE_READONLY,
-        0,
-        0,
-        nullptr
-    );
+    mapping_ = CreateFileMappingW(file_, nullptr, PAGE_READONLY, 0, 0, nullptr);
 
     if (!mapping_) {
         error = L"CreateFileMapping 실패";
@@ -80,13 +73,7 @@ bool FileMappedData::Open(
         return false;
     }
 
-    view_ = MapViewOfFile(
-        mapping_,
-        FILE_MAP_READ,
-        0,
-        0,
-        0
-    );
+    view_ = MapViewOfFile(mapping_, FILE_MAP_READ, 0, 0, 0);
 
     if (!view_) {
         error = L"MapViewOfFile 실패";
@@ -96,26 +83,17 @@ bool FileMappedData::Open(
 
     uint64_t headerCount = 0;
 
-    const auto* bytes =
-        static_cast<const unsigned char*>(view_);
+    const auto* bytes = static_cast<const unsigned char*>(view_);
 
-    memcpy(
-        &headerCount,
-        bytes,
-        sizeof(headerCount)
-    );
+    memcpy(&headerCount, bytes, sizeof(headerCount));
 
-    if (headerCount >
-        (std::numeric_limits<uint64_t>::max() - HeaderBytes)
-        / sizeof(uint32_t)) {
-
+    if (headerCount > (std::numeric_limits<uint64_t>::max() - HeaderBytes) / sizeof(uint32_t)) {
         error = L"데이터 개수가 잘못되었습니다.";
         Close();
         return false;
     }
 
-    const uint64_t expected =
-        HeaderBytes + headerCount * sizeof(uint32_t);
+    const uint64_t expected = HeaderBytes + headerCount * sizeof(uint32_t);
 
     if (expected != fileSize_) {
         error = L"데이터 파일 형식이 올바르지 않습니다.";
@@ -125,9 +103,7 @@ bool FileMappedData::Open(
 
     count_ = headerCount;
 
-    data_ = reinterpret_cast<const uint32_t*>(
-        bytes + HeaderBytes
-        );
+    data_ = reinterpret_cast<const uint32_t*>(bytes + HeaderBytes);
 
     return true;
 }

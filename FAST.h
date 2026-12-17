@@ -12,7 +12,6 @@ public:
     bool Build(const uint32_t* data, size_t size);
     int64_t Search(uint32_t key) const;
     size_t GetMemoryUsage() const;
-    std::string Name() const;
 
 private:
     static constexpr size_t LeafSpan = 16;

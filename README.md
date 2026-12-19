@@ -10,17 +10,20 @@ g++ -std=c++20 -O2 -finput-charset=UTF-8 -fexec-charset=UTF-8 `
   .\main.cpp .\QueryGenerator.cpp -lpsapi -o .\SOSD_Project.exe
 ```
 
-g++가 PATH에 없다면 `g++` 대신 컴파일러의 전체 경로를 입력합니다.
+현재 저장소에는 실행파일이 이미 빌드되어있습니다.
 
 # 실행
 
 데이터셋 파일 경로를 실행 인자로 사용합니다.
 
-```powershell
+```c
+// 실행 예시
 .\SOSD_Project.exe .\dataset\uniform_sparse_200M_uint32
 ```
 
 프로그램은 성공 쿼리와 실패 쿼리를 각각 1,000,000개 생성해 정확성을 검사하고 탐색 시간을 측정합니다.
+
+쿼리 수는 main.cpp 19번 라인 `QUERY_COUNT`에서 확인할 수 있습니다.
 
 # 결과 파일
 

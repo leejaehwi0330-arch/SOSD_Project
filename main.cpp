@@ -16,6 +16,8 @@
 #pragma comment(lib, "Psapi.lib")
 using namespace std;
 
+#define QUERY_COUNT 1000000
+
 static std::filesystem::path GetExecutableDirectory()
 {
     std::vector<wchar_t> buffer(32768);
@@ -197,7 +199,7 @@ int main(int argc, char* argv[]) {
     std::cout << "File size: " << dataset.FileSize() << " bytes\n";
 
     // 4. 성공 및 실패 쿼리 생성
-    constexpr size_t QueryCount = 1000000;
+    constexpr size_t QueryCount = QUERY_COUNT;
     QuerySet queries;
 
     try {

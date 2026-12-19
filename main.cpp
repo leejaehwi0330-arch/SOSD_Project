@@ -9,6 +9,7 @@
 #include <iostream>
 #include <string>
 #include <exception>
+#include <cstdint>
 #include <filesystem>
 #include <vector>
 
@@ -30,12 +31,17 @@ static std::filesystem::path GetProjectDirectory()
 {
     const std::filesystem::path executableDirectory = GetExecutableDirectory();
     for (std::filesystem::path directory = executableDirectory;
-        !directory.empty();
-        directory = directory.parent_path()) {
+        !directory.empty();) {
         std::error_code error;
         if (std::filesystem::is_directory(directory / L"dataset", error)) {
             return directory;
         }
+
+        const std::filesystem::path parent = directory.parent_path();
+        if (parent == directory) {
+            break;
+        }
+        directory = parent;
     }
     return executableDirectory;
 }
@@ -206,18 +212,51 @@ int main(int argc, char* argv[]) {
     std::cout << "Unsuccessful queries: " << queries.unsuccessful.size() << '\n';
 
     FAST fast;
-    BenchmarkResult result = Benchmark::Run(fast, data, dataSize, queries);
+    const uint32_t processId = static_cast<uint32_t>(GetCurrentProcessId());
+    const std::wstring queryResultsStem = L"query_results_" + std::to_wstring(processId);
+    std::filesystem::path queryResultsPath;
+    for (size_t suffix = 0;; ++suffix) {
+        const std::wstring suffixText = suffix == 0 ? L"" : L"_" + std::to_wstring(suffix);
+        queryResultsPath = resultDirectory / (queryResultsStem + suffixText + L".csv");
+        const bool alreadyExists = std::filesystem::exists(queryResultsPath, filesystemError);
+        if (filesystemError) {
+            std::cerr << "쿼리 결과 파일 경로를 확인할 수 없습니다.\n";
+            return 1;
+        }
+        if (!alreadyExists) {
+            break;
+        }
+    }
+
+    BenchmarkResult result;
+    try {
+        result = Benchmark::Run(
+            fast,
+            data,
+            dataSize,
+            queries,
+            processId,
+            queryResultsPath
+        );
+    }
+    catch (const std::exception& e) {
+        std::cerr << "쿼리 결과 기록 실패: " << e.what() << '\n';
+        return 1;
+    }
 
     cout << "\n===== FAST 벤치마크 결과 =====\n";
-    cout << "알고리즘: FAST\n";
-    cout << "Build 시간: " << result.buildMs << " ms\n";
+    cout << "프로세스 ID: " << processId << '\n';
+    cout << "빌드 시간: " << result.buildMs << " ms\n";
     cout << "성공 탐색 시간: " << result.successNsPerQuery << " ns/query\n";
     cout << "실패 탐색 시간: " << result.failureNsPerQuery << " ns/query\n";
     cout << "인덱스 메모리: " << result.indexBytes << " bytes\n";
     cout << "성공 쿼리 정확성: " << (result.successCorrect ? "통과" : "실패") << '\n';
     cout << "실패 쿼리 정확성: " << (result.failureCorrect ? "통과" : "실패") << '\n';
 
-    Benchmark::AppendCsv(resultDirectory / L"benchmark_results.csv", argv[1], result);
+    if (!Benchmark::AppendCsv(resultDirectory / L"benchmark_results.csv", argv[1], processId, result)) {
+        std::cerr << "벤치마크 결과 기록 실패\n";
+        return 1;
+    }
     PrintMemoryUsage(memoryLimit);
 
     return 0;
